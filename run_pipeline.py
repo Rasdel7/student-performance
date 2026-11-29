@@ -1,9 +1,3 @@
-"""
-Run the full pipeline and save results.
-
-  python run_pipeline.py                    # uses data/student_records.csv (generates demo if missing)
-  python run_pipeline.py path/to/your.csv   # uses your own records file
-"""
 import os
 import sys
 import warnings
