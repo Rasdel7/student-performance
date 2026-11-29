@@ -1,7 +1,3 @@
-"""
-SGPA / CGPA Performance Predictor — 100-mark subjects (Attendance 10 + IA 20 + Mid 20 + End 50)
-Run with:  streamlit run app.py
-"""
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -24,8 +20,6 @@ from src.modeling import confusion_table, predict_sgpa, run_all
 
 st.set_page_config(page_title="SGPA Predictor", page_icon="🎓", layout="wide")
 
-
-# ------------------------------------------------------------------ cached helpers
 @st.cache_data(show_spinner=False)
 def load_default() -> pd.DataFrame:
     if not os.path.exists(DEFAULT_PATH):
@@ -55,7 +49,7 @@ def template_csv() -> bytes:
     return sample.to_csv(index=False).encode()
 
 
-# ------------------------------------------------------------------ sidebar
+
 with st.sidebar:
     st.header("Data")
     uploaded = st.file_uploader("Upload your records CSV", type="csv",
@@ -75,7 +69,7 @@ with st.sidebar:
     st.caption(f"Pass: total ≥ {PASS_TOTAL}")
     st.caption(f"Semester load: {SEMESTER_CREDITS[0]}–{SEMESTER_CREDITS[1]} credits")
 
-# ------------------------------------------------------------------ load + validate
+
 if uploaded is not None:
     try:
         raw, notes = validate_records(pd.read_csv(uploaded))
@@ -108,7 +102,6 @@ tabs = st.tabs([
     "🧮 Calculator (SGPA/CGPA)",
 ])
 
-# ------------------------------------------------------------------ Module 1
 with tabs[0]:
     st.subheader("Module 1 · Data preprocessing & EDA")
     c1, c2, c3, c4 = st.columns(4)
@@ -141,7 +134,6 @@ with tabs[0]:
         st.pyplot(fig)
         st.dataframe(raw.head(20))
 
-# ------------------------------------------------------------------ Module 2
 with tabs[1]:
     st.subheader("Module 2 · Regression: predicting SGPA (0–10)")
     st.caption("Target: semester SGPA. Features are available mid-semester (attendance, IA, mid-term, study hours, previous semester).")
@@ -157,7 +149,6 @@ with tabs[1]:
     ax.set_xlabel("Actual SGPA"); ax.set_ylabel("Predicted SGPA"); ax.set_title(pick)
     st.pyplot(fig)
 
-# ------------------------------------------------------------------ Module 3
 with tabs[2]:
     st.subheader("Module 3 · Classification: At Risk / Satisfactory / Distinction")
     cls = res["classification"]
@@ -171,7 +162,6 @@ with tabs[2]:
     st.dataframe(confusion_table(res["y_cls_test"], res["cls_preds"][pick]))
     st.caption("Rows = true band, columns = predicted band.")
 
-# ------------------------------------------------------------------ Module 4
 with tabs[3]:
     st.subheader("Module 4 · Clustering: learning-behaviour groups")
     clus = res["clustering"]
@@ -188,8 +178,7 @@ with tabs[3]:
     with right:
         st.markdown("**Cluster profiles**")
         st.dataframe(clus["profile"])
-
-# ------------------------------------------------------------------ Module 5
+        
 with tabs[4]:
     st.subheader("Module 5 · Evaluation & ensembles")
     cls = res["classification"]
@@ -207,7 +196,6 @@ with tabs[4]:
     st.markdown("**Random Forest: top features**")
     st.bar_chart(res["feature_importance"].sort_values())
 
-# ------------------------------------------------------------------ Predictor
 with tabs[5]:
     st.subheader("🔮 Predict a student's semester SGPA mid-semester")
     st.write("Enter what is known before end-term exams. The model predicts the final SGPA and band, "
@@ -253,7 +241,6 @@ with tabs[5]:
             st.success("Strong performance predicted.")
         st.caption("Decision-support only. Use alongside faculty judgement.")
 
-# ------------------------------------------------------------------ Calculator
 with tabs[6]:
     st.subheader("🧮 Calculator: subject marks → SGPA → CGPA")
     st.write(
